@@ -53,7 +53,10 @@ const theme = make("button", ["button", "button-theme"]);
 const mute = make("button", ["button", "button-mute"]);
 const results = make("button", ["button", "button-result"]);
 headerButtons.append(results, theme, mute);
-
+results.innerHTML = "Results";
+results.addEventListener("click", () => {
+  modalResults(getLocalStoreResult());
+});
 headerContainer.append(containerLevels, listTop(0), headerButtons);
 container.append(headerContainer);
 
@@ -476,6 +479,95 @@ function footerElement(num, time = 0) {
   });
 
   return footer;
+}
+
+const modalResults = function (data) {
+  if (!data) {
+    return;
+  }
+
+  data.sort((a, b) => parseFloat(a.lastTime) - parseFloat(b.lastTime));
+
+  const modalWindow = make("div", "modal");
+  modalWindow.classList.add("modal_show");
+  const modalContent = make("div", "modal__content");
+
+  modalContent.innerHTML = `
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+        <th scope="col">Place</th>
+          <th scope="col">Puzzle</th>
+          <th scope="col">Difficulty</th>
+          <th scope="col">Time</th>          
+        </tr>
+      </thead>
+      <tbody>        
+      </tbody>
+    </table>
+  </div>`;
+
+  data.forEach((item, i) => {
+    if (i <= 4) {
+      const tbody = modalContent.querySelector("tbody");
+      const element = make("tr", "row");
+      element.innerHTML = ` <td class="noBorder">${i + 1}</td>
+        <td class="noBorder">${item.name}</td>
+        <td class="noBorder">${item.level}</td>
+        <td class="noBorder">${formatTime(item.lastTime)}</td>
+      `;
+      tbody.append(element);
+    } else return;
+  });
+
+  const modalButton = make("button", "modal__button");
+  modalButton.innerText = "Closed";
+  modalContent.append(modalButton);
+  modalWindow.append(modalContent);
+  modalButton.addEventListener("click", () => {
+    modalWindow.remove();
+    modalWindow.classList.remove("modal_show");
+  });
+  body.append(modalWindow);
+};
+
+const modalFunction = function () {
+  const modalWindow = make("div", "modal");
+  modalWindow.classList.add("modal_show");
+  const modalImg = make("img", "modal__img");
+  modalImg.src = "./assets/luck.jpg";
+  const modalTitle = make("h3", "modal__title");
+  modalTitle.innerText = "Congrats!";
+  const modalText = make("p", "modal__text");
+  modalTitle.innerText = `Отлично! Вы решили нонограмму за ${resultTime} секунд!`;
+  const modalButton = make("button", "modal__button");
+  modalButton.innerText = "Play again";
+  const modalContent = make("div", "modal__content");
+  modalContent.append(modalImg, modalTitle, modalText, modalButton);
+  modalWindow.append(modalContent);
+  modalButton.addEventListener("click", () => {
+    savePuzzle = [
+      ["", "", "", "", ""],
+      ["", "", "", "", ""],
+      ["", "", "", "", ""],
+      ["", "", "", "", ""],
+      ["", "", "", "", ""],
+    ];
+    modalWindow.remove();
+    modalWindow.classList.remove("modal_show");
+    count = 0;
+    delete numPuzzle.savePuzzle;
+    newGame(0, savePuzzle, 0);
+    clearInterval(stopTime);
+    progressTime(0);
+  });
+  body.append(modalWindow);
+};
+
+/**Получаем содержимое Локал Сторэдж в виде массива объектов */
+function getLocalStoreResult() {
+  return JSON.parse(localStorage.getItem("results-Winners"));
 }
 
 function newGame(num, savePuzzle, time) {
