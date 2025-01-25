@@ -477,3 +477,15 @@ function footerElement(num, time = 0) {
 
   return footer;
 }
+
+function newGame(num, savePuzzle, time) {
+  container.innerHTML = "";
+  container.append(
+    headerContainer,
+    boardElement(num, savePuzzle),
+    footerElement(num, time)
+  );
+  body.append(container);
+}
+
+newGame(0, savePuzzle, 0);
