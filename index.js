@@ -152,3 +152,199 @@ function listTop(item) {
   return list;
 }
 
+function boardElement(num, savePuzzle) {
+  const boardHeader = make("h1", "board__header");
+  boardHeader.innerHTML = `${puzzleList[num].name}`;
+  const board = make("div", "board");
+  const boardTop = make("ul", ["board__top", "top"]);
+  const boardLeft = make("ul", ["board__left", "left"]);
+  const boardPuzzle = make("ul", ["board__puzzle", "puzzle"]);
+
+  //отрисовывает стили board
+
+  if (puzzleList[num].puzzle.length === 10) {
+    board.classList.add("board_ten");
+    boardTop.classList.add("top_ten");
+    boardPuzzle.classList.add("puzzle_ten");
+  } else if (
+    puzzleList[num].puzzle.length === 15 &&
+    puzzleList[num].left[0].length === 3
+  ) {
+    board.classList.add("board_fifteen-three");
+
+    if (puzzleList[num].left[0].length === 4) {
+      boardLeft.classList.add("left_four");
+    } else if (puzzleList[num].left[0].length === 5) {
+      boardLeft.classList.add("left_five");
+    }
+    boardTop.classList.add("top_fifteen");
+    boardPuzzle.classList.add("puzzle_fifteen");
+  } else if (
+    puzzleList[num].puzzle.length === 15 &&
+    puzzleList[num].left[0].length === 4
+  ) {
+    board.classList.add("board_fifteen-four");
+
+    if (puzzleList[num].left[0].length === 4) {
+      boardLeft.classList.add("left_four");
+    } else if (puzzleList[num].left[0].length === 5) {
+      boardLeft.classList.add("left_five");
+    }
+    boardTop.classList.add("top_fifteen");
+    boardPuzzle.classList.add("puzzle_fifteen");
+  }
+
+  //отрисовывает левую часть board
+
+  for (let i = 0; i < puzzleList[num].puzzle.length; i++) {
+    for (let j = 0; j < puzzleList[num].left[0].length; j++) {
+      const element = make("li", ["cell", "left__cell"]);
+      element.innerHTML = `${puzzleList[num].left[i][j]}`;
+      boardLeft.append(element);
+    }
+  }
+  //отрисовывает правую часть board
+  for (let i = 0; i < puzzleList[num].top.length; i++) {
+    for (let j = 0; j < puzzleList[num].puzzle.length; j++) {
+      const element = make("li", ["cell", "top__cell"]);
+      element.innerHTML = `${puzzleList[num].top[i][j]}`;
+      boardTop.append(element);
+    }
+  }
+  //отрисовывает центральную часть board
+  for (let i = 0; i < puzzleList[num].puzzle.length; i++) {
+    for (let j = 0; j < puzzleList[num].puzzle.length; j++) {
+      const element = make("li", ["cell", "puzzle__cell"]);
+      if ((j + 1) % 5 === 0) {
+        element.classList.add("cell_bold-right");
+      }
+      if ((i + 1) % 5 === 0) {
+        element.classList.add("cell_bold-bottom");
+      }
+      if (i === 0) {
+        element.classList.add("cell_bold-top");
+      }
+      if (j === 0) {
+        element.classList.add("cell_bold-left");
+      }
+      if (theme.classList.contains("button-theme_night")) {
+        element.classList.add("night-theme");
+      }
+      //прорисовка решения
+      if (numPuzzle.solution === "true") {
+        if (numPuzzle.puzzle[i][j] === 1) {
+          element.classList.add("puzzle__cell_colored");
+        }
+      }
+
+      //отрисовывает сохранённую игру
+      if (saveLocalStore.save === "true") {
+        count = saveLocalStore.count;
+        savePuzzle = saveLocalStore.savePuzzle;
+
+        if (savePuzzle[i][j] === 1) {
+          element.classList.add("puzzle__cell_colored");
+        }
+        if (savePuzzle[i][j] === 0) {
+          element.classList.add("puzzle__cell_crossed");
+        }
+      }
+      //если запущено решение,то обработчик событий на ячейки не вешается,если есть - то вешается
+      if (numPuzzle.solution === "true") {
+        boardPuzzle.append(element);
+        continue;
+      } else {
+        element.addEventListener("click", () => {
+          element.classList.remove("puzzle__cell_crossed");
+          element.classList.toggle("puzzle__cell_colored");
+          boardPuzzle.querySelectorAll(".puzzle__cell_colored");
+
+          if (element.classList.contains("puzzle__cell_colored")) {
+            savePuzzle[i][j] = 1;
+            soundInTheGame(isSound, 1);
+          } else if (element.classList.contains("puzzle__cell_crossed")) {
+            savePuzzle[i][j] = "";
+            soundInTheGame(isSound, 2);
+          } else {
+            savePuzzle[i][j] = "";
+            soundInTheGame(isSound, 4);
+          }
+
+          if (
+            puzzleList[num].puzzle[i][j] === 1 &&
+            element.classList.contains("puzzle__cell_colored")
+          ) {
+            count++;
+          } else if (
+            puzzleList[num].puzzle[i][j] === 1 &&
+            !element.classList.contains("puzzle__cell_colored")
+          ) {
+            count--;
+          }
+          if (
+            count === puzzleList[num].length &&
+            boardPuzzle.querySelectorAll(".puzzle__cell_colored").length ===
+              puzzleList[num].length
+          ) {
+            soundInTheGame(isSound, 3);
+            puzzleList[num].lastTime = currentTime;
+            let ort = { ...puzzleList[num] };
+            resultsWinner.push(ort);
+            setLocalStoreResult(resultsWinner);
+            setTimeout(() => {
+              modalFunction();
+            }, 1000);
+            clearInterval(stopTime);
+          }
+        });
+
+        element.oncontextmenu = function () {
+          if (
+            puzzleList[num].puzzle[i][j] === 1 &&
+            element.classList.contains("puzzle__cell_colored")
+          ) {
+            count--;
+          }
+
+          element.classList.remove("puzzle__cell_colored");
+          element.classList.toggle("puzzle__cell_crossed");
+
+          if (element.classList.contains("puzzle__cell_crossed")) {
+            savePuzzle[i][j] = 0;
+            soundInTheGame(isSound, 2);
+          } else if (element.classList.contains("puzzle__cell_colored")) {
+            soundInTheGame(isSound, 1);
+            savePuzzle[i][j] = 1;
+          } else {
+            savePuzzle[i][j] = "";
+            soundInTheGame(isSound, 4);
+          }
+
+          if (
+            count === puzzleList[num].length &&
+            boardPuzzle.querySelectorAll(".puzzle__cell_colored").length ===
+              puzzleList[num].length
+          ) {
+            soundInTheGame(isSound, 3);
+            puzzleList[num].lastTime = currentTime;
+            let ort = { ...puzzleList[num] };
+            resultsWinner.push(ort);
+            setLocalStoreResult(resultsWinner);
+            setTimeout(() => {
+              modalFunction();
+            }, 1000);
+            clearInterval(stopTime);
+          }
+          return false;
+        };
+      }
+
+      boardPuzzle.append(element);
+      delete numPuzzle.savePuzzle;
+    }
+  }
+
+  board.append(boardHeader, boardTop, boardLeft, boardPuzzle);
+  return board;
+}
+
