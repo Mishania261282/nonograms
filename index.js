@@ -348,3 +348,132 @@ function boardElement(num, savePuzzle) {
   return board;
 }
 
+function footerElement(num, time = 0) {
+  const footer = make("div", "container__footer");
+  footer.innerHTML = `
+  <button class="button button-restart">
+    Reset
+  </button>
+  <button class="button button-random">
+    Random
+  </button>
+  <button class="button button-load">
+  Load
+  </button>
+  <button class="button button-save">
+    Save
+  </button>
+  <button class="button button-solution">
+    Solution
+  </button>
+  <div class="timer">
+    ${formatTime(time)}
+  </div>`;
+  const restart = footer.querySelector(".button-restart");
+  const solution = footer.querySelector(".button-solution");
+  const random = footer.querySelector(".button-random");
+
+  restart.addEventListener("click", () => {
+    count = 0;
+    clearInterval(stopTime);
+    for (let i = 0; i < savePuzzle.length; i++) {
+      for (let j = 0; j < savePuzzle[0].length; j++) {
+        savePuzzle[i][j] = "";
+      }
+    }
+    num = numPuzzle.id;
+    newGame(num, savePuzzle, 0);
+    progressTime(0);
+  });
+
+  solution.addEventListener("click", () => {
+    let cleanBlank = [...savePuzzle];
+    for (let i = 0; i < savePuzzle.length; i++) {
+      for (let j = 0; j < savePuzzle[0].length; j++) {
+        cleanBlank[i][j] = "";
+      }
+    }
+    num = numPuzzle.id;
+    numPuzzle.solution = "true";
+    clearInterval(stopTime);
+
+    newGame(num, cleanBlank, 0);
+    numPuzzle.solution = "false";
+  });
+
+  random.addEventListener("click", () => {
+    count = 0;
+    num = Math.floor(Math.random() * 15);
+    numPuzzle = puzzleList[num];
+    if (num <= 4) {
+      savePuzzle = [
+        ["", "", "", "", ""],
+        ["", "", "", "", ""],
+        ["", "", "", "", ""],
+        ["", "", "", "", ""],
+        ["", "", "", "", ""],
+      ];
+    } else if (num <= 9) {
+      savePuzzle = [
+        ["", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", ""],
+      ];
+    } else if (num <= 14) {
+      savePuzzle = [
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+      ];
+    }
+    newGame(num, savePuzzle, 0);
+    clearInterval(stopTime);
+    progressTime(0);
+  });
+
+  const save = footer.querySelector(".button-save");
+  const load = footer.querySelector(".button-load");
+
+  save.addEventListener("click", () => {
+    saveLocalStore.savePuzzle = savePuzzle;
+    saveLocalStore.count = count;
+    saveLocalStore.currentTime = currentTime;
+    saveLocalStore.id = numPuzzle.id;
+    setLocalStore(saveLocalStore);
+  });
+
+  load.addEventListener("click", () => {
+    if (getLocalStore() === null) {
+      return;
+    }
+    clearInterval(stopTime);
+    saveLocalStore = getLocalStore();
+    saveLocalStore.save = "true";
+    count = saveLocalStore.count;
+    savePuzzle = saveLocalStore.savePuzzle;
+    newGame(saveLocalStore.id, savePuzzle, saveLocalStore.currentTime);
+    progressTime(saveLocalStore.currentTime);
+    saveLocalStore.save = "false";
+  });
+
+  return footer;
+}
