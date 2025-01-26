@@ -646,3 +646,8 @@ const soundInTheGame = (isSound, i) => {
     audio.play();
   }
 };
+
+mute.addEventListener("click", () => {
+  isSound = !isSound;
+  mute.classList.toggle("off");
+});
