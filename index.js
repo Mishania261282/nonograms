@@ -565,6 +565,22 @@ const modalFunction = function () {
   body.append(modalWindow);
 };
 
+/*Функция сохраняет в локал сто незаконченную игру*/
+
+function setLocalStore(data) {
+  localStorage.setItem("game-save", JSON.stringify(data));
+}
+
+/**Получаем содержимое Локал Сторэдж в виде массива объектов */
+function getLocalStore() {
+  return JSON.parse(localStorage.getItem("game-save"));
+}
+/*Функция сохраняет в локал сто результат игры под ключом results*/
+
+function setLocalStoreResult(data) {
+  localStorage.setItem("results-Winners", JSON.stringify(data));
+}
+
 /**Получаем содержимое Локал Сторэдж в виде массива объектов */
 function getLocalStoreResult() {
   return JSON.parse(localStorage.getItem("results-Winners"));
