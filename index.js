@@ -638,3 +638,11 @@ function progressTime(time) {
 }
 
 progressTime(0);
+
+const soundInTheGame = (isSound, i) => {
+  if (isSound) {
+    const audio = new Audio();
+    audio.src = `./assets/${i}.mp3`;
+    audio.play();
+  }
+};
