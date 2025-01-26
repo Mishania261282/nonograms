@@ -651,3 +651,13 @@ mute.addEventListener("click", () => {
   isSound = !isSound;
   mute.classList.toggle("off");
 });
+
+theme.addEventListener("click", () => {
+  body.classList.toggle("night-theme");
+  theme.classList.toggle("button-theme_night");
+  container.classList.toggle("night-theme");
+  const cells = body.querySelectorAll(".puzzle__cell");
+  cells.forEach((cell) => {
+    cell.classList.toggle("night-theme");
+  });
+});

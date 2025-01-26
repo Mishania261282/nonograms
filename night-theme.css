@@ -1,0 +1,30 @@
+.button.button-theme.button-theme_night {
+    background: no-repeat center/contain rgb(235, 235, 187) url(./assets/sun.svg);
+}
+
+.body.night-theme {
+    background: #222121;
+    color: #ffffff;
+}
+
+.button.night-theme {
+    background: #222121;
+    color: #ffffff;
+}
+
+.container.night-theme {
+    background: #243c54
+}
+
+.cell.night-theme {
+    background: #243c54
+}
+
+.puzzle__cell_colored.night-theme {
+    background: rgb(255, 255, 255);
+}
+
+.puzzle__cell_crossed.night-theme {
+    background: url(./assets/cross-white.svg) no-repeat center;
+    background-size: contain;
+}
