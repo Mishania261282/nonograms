@@ -1,6 +1,6 @@
 import make from "../utils/make.js";
 import { modalResults } from "../functions/modalResults.js";
-import { getLocalStoreResult } from "../functions/localStore.js";
+import { Store } from "../functions/localStore.js";
 import { Sound } from "../functions/sound.js";
 
 function headerButtons(params) {
@@ -11,16 +11,12 @@ function headerButtons(params) {
   headerButtons.append(results, theme, mute);
   results.innerHTML = "Results";
   results.addEventListener("click", () => {
-    modalResults(getLocalStoreResult());
+    modalResults(Store.getLocalStoreResult());
   });
   mute.addEventListener("click", () => {
     Sound.isSound = !Sound.isSound;
     mute.classList.toggle("off");
   });
-
-  if (theme.classList.contains("button-theme_night")) {
-    element.classList.add("night-theme");
-  }
 
   theme.addEventListener("click", () => {
     document.body.classList.toggle("night-theme");
