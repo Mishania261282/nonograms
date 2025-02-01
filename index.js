@@ -1,29 +1,15 @@
 import { puzzleList } from "./puzzles.js";
-const make = (tagName, classNames, attributes) => {
-  const element = document.createElement(tagName);
-
-  if (typeof classNames === "string") {
-    element.classList.add(classNames);
-  } else {
-    element.classList.add(...classNames);
-  }
-
-  for (let attributeName in attributes) {
-    element[attributeName] = attributes[attributeName];
-  }
-
-  return element;
-};
+import make from "./utils/make.js";
+import { containerLevels } from "./components/containerLevels.js";
+import { headerButtons } from "./components/headerButtons.js";
+import { Puzzle } from "./components/listPuzzle.js";
+import { getLocalStoreResult } from "./functions/localStore.js";
+import { Time } from "./functions/time.js";
+import { Sound } from "./functions/sound.js";
 
 const body = document.body;
 const container = make("div", "container");
-let numPuzzle = puzzleList[0];
-let count = 0;
-let stopTime = 0;
-let resultTime = "00:00";
-let currentTime = 0;
 let resultsWinner;
-let isSound = true;
 let saveLocalStore = { save: "false" };
 if (getLocalStoreResult() === null) {
   resultsWinner = [];
@@ -31,129 +17,14 @@ if (getLocalStoreResult() === null) {
   resultsWinner = getLocalStoreResult();
 }
 
-let savePuzzle = [
-  ["", "", "", "", ""],
-  ["", "", "", "", ""],
-  ["", "", "", "", ""],
-  ["", "", "", "", ""],
-  ["", "", "", "", ""],
-];
-
 const headerContainer = make("div", "container__header");
-const containerLevels = make("div", ["container-drop"]);
-const list = make("ul", "list-left");
-const buttonLevel = make("button", ["button", "button-drop"]);
-buttonLevel.innerHTML = "Levels";
-buttonLevel.addEventListener("click", () => {
-  list.classList.toggle("visible");
-});
-containerLevels.append(buttonLevel, listLeft());
-const headerButtons = make("div", "header-buttons");
-const theme = make("button", ["button", "button-theme"]);
-const mute = make("button", ["button", "button-mute"]);
-const results = make("button", ["button", "button-result"]);
-headerButtons.append(results, theme, mute);
-results.innerHTML = "Results";
-results.addEventListener("click", () => {
-  modalResults(getLocalStoreResult());
-});
-headerContainer.append(containerLevels, listTop(0), headerButtons);
+
+headerContainer.append(
+  containerLevels(),
+  Puzzle.listPuzzle(0),
+  headerButtons()
+);
 container.append(headerContainer);
-
-function listLeft() {
-  list.innerHTML = `
-  <li class="list__item">
-    <img class="list__img" src="./assets/1-star.png" alt="img">    
-    <p>5x5</p>          
-  </li>
-  <li class="list__item">
-    <img class="list__img" src="./assets/2-star.png" alt="img">    
-    <p>10x10</p>          
-  </li>
-  <li class="list__item">
-    <img class="list__img" src="./assets/3-star.png" alt="img">    
-    <p>15x15</p>          
-  </li>`;
-
-  const listItems = [...list.children];
-  for (let i = 0; i < listItems.length; i++) {
-    listItems[i].addEventListener("click", () => {
-      list.classList.toggle("visible");
-      headerContainer.innerHTML = "";
-      headerContainer.append(containerLevels, listTop(i), headerButtons);
-    });
-  }
-  return list;
-}
-
-function listTop(item) {
-  const list = make("ul", "list");
-  list.innerHTML = `
-  <li class="list__item">
-    <img class="list__img" src="./assets/non.png" alt="img">
-    <h3>${puzzleList[item * 5].name}</h3>
-    <p>${(item + 1) * 5}x${(item + 1) * 5}</p>          
-  </li>
-  <li class="list__item">
-    <img class="list__img" src="./assets/non.png" alt="img">
-    <h3>${puzzleList[item * 5 + 1].name}</h3>
-    <p>${(item + 1) * 5}x${(item + 1) * 5}</p>          
-  </li>
-  <li class="list__item">
-    <img class="list__img" src="./assets/non.png" alt="img">
-    <h3>${puzzleList[item * 5 + 2].name}</h3>
-    <p>${(item + 1) * 5}x${(item + 1) * 5}</p>          
-  </li>
-  <li class="list__item">
-    <img class="list__img" src="./assets/non.png" alt="img">
-    <h3>${puzzleList[item * 5 + 3].name}</h3>
-    <p>${(item + 1) * 5}x${(item + 1) * 5}</p>         
-  </li>
-  <li class="list__item">
-    <img class="list__img" src="./assets/non.png" alt="img">
-    <h3>${puzzleList[item * 5 + 4].name}</h3>
-    <p>${(item + 1) * 5}x${(item + 1) * 5}</p>          
-  </li>`;
-  const listItems = [...list.children];
-  for (let i = 0; i < listItems.length; i++) {
-    listItems[i].addEventListener("click", () => {
-      numPuzzle = puzzleList[5 * item + i];
-      if (item === 0) {
-        savePuzzle = [];
-        for (let i = 0; i < (item + 1) * 5; i++) {
-          savePuzzle[i] = new Array((item + 1) * 5);
-          for (let j = 0; j < (item + 1) * 5; j++) {
-            savePuzzle[i][j] = "";
-          }
-        }
-      }
-      if (item === 1) {
-        savePuzzle = [];
-        for (let i = 0; i < (item + 1) * 5; i++) {
-          savePuzzle[i] = new Array((item + 1) * 5);
-          for (let j = 0; j < (item + 1) * 5; j++) {
-            savePuzzle[i][j] = "";
-          }
-        }
-      }
-      if (item === 2) {
-        savePuzzle = [];
-        for (let i = 0; i < (item + 1) * 5; i++) {
-          savePuzzle[i] = new Array((item + 1) * 5);
-          for (let j = 0; j < (item + 1) * 5; j++) {
-            savePuzzle[i][j] = "";
-          }
-        }
-      }
-
-      clearInterval(stopTime);
-      count = 0;
-      newGame(5 * item + i, savePuzzle);
-      progressTime(0);
-    });
-  }
-  return list;
-}
 
 function boardElement(num, savePuzzle) {
   const boardHeader = make("h1", "board__header");
@@ -230,19 +101,17 @@ function boardElement(num, savePuzzle) {
       if (j === 0) {
         element.classList.add("cell_bold-left");
       }
-      if (theme.classList.contains("button-theme_night")) {
-        element.classList.add("night-theme");
-      }
+
       //прорисовка решения
-      if (numPuzzle.solution === "true") {
-        if (numPuzzle.puzzle[i][j] === 1) {
+      if (Puzzle.numPuzzle.solution === "true") {
+        if (Puzzle.numPuzzle.puzzle[i][j] === 1) {
           element.classList.add("puzzle__cell_colored");
         }
       }
 
       //отрисовывает сохранённую игру
       if (saveLocalStore.save === "true") {
-        count = saveLocalStore.count;
+        Puzzle.countGuessedCells = saveLocalStore.count;
         savePuzzle = saveLocalStore.savePuzzle;
 
         if (savePuzzle[i][j] === 1) {
@@ -253,7 +122,7 @@ function boardElement(num, savePuzzle) {
         }
       }
       //если запущено решение,то обработчик событий на ячейки не вешается,если есть - то вешается
-      if (numPuzzle.solution === "true") {
+      if (Puzzle.numPuzzle.solution === "true") {
         boardPuzzle.append(element);
         continue;
       } else {
@@ -264,40 +133,40 @@ function boardElement(num, savePuzzle) {
 
           if (element.classList.contains("puzzle__cell_colored")) {
             savePuzzle[i][j] = 1;
-            soundInTheGame(isSound, 1);
+            Sound.soundInTheGame(Sound.isSound, 1);
           } else if (element.classList.contains("puzzle__cell_crossed")) {
             savePuzzle[i][j] = "";
-            soundInTheGame(isSound, 2);
+            Sound.soundInTheGame(Sound.isSound, 2);
           } else {
             savePuzzle[i][j] = "";
-            soundInTheGame(isSound, 4);
+            Sound.soundInTheGame(Sound.isSound, 4);
           }
 
           if (
             puzzleList[num].puzzle[i][j] === 1 &&
             element.classList.contains("puzzle__cell_colored")
           ) {
-            count++;
+            Puzzle.countGuessedCells++;
           } else if (
             puzzleList[num].puzzle[i][j] === 1 &&
             !element.classList.contains("puzzle__cell_colored")
           ) {
-            count--;
+            Puzzle.countGuessedCells--;
           }
           if (
-            count === puzzleList[num].length &&
+            Puzzle.countGuessedCells === puzzleList[num].length &&
             boardPuzzle.querySelectorAll(".puzzle__cell_colored").length ===
               puzzleList[num].length
           ) {
-            soundInTheGame(isSound, 3);
-            puzzleList[num].lastTime = currentTime;
+            Sound.soundInTheGame(Sound.isSound, 3);
+            puzzleList[num].lastTime = Time.currentTime;
             let ort = { ...puzzleList[num] };
             resultsWinner.push(ort);
             setLocalStoreResult(resultsWinner);
             setTimeout(() => {
               modalFunction();
             }, 1000);
-            clearInterval(stopTime);
+            clearInterval(Time.stopTime);
           }
         });
 
@@ -306,7 +175,7 @@ function boardElement(num, savePuzzle) {
             puzzleList[num].puzzle[i][j] === 1 &&
             element.classList.contains("puzzle__cell_colored")
           ) {
-            count--;
+            Puzzle.countGuessedCells--;
           }
 
           element.classList.remove("puzzle__cell_colored");
@@ -314,36 +183,36 @@ function boardElement(num, savePuzzle) {
 
           if (element.classList.contains("puzzle__cell_crossed")) {
             savePuzzle[i][j] = 0;
-            soundInTheGame(isSound, 2);
+            Sound.soundInTheGame(Sound.isSound, 2);
           } else if (element.classList.contains("puzzle__cell_colored")) {
-            soundInTheGame(isSound, 1);
+            Sound.soundInTheGame(Sound.isSound, 1);
             savePuzzle[i][j] = 1;
           } else {
             savePuzzle[i][j] = "";
-            soundInTheGame(isSound, 4);
+            Sound.soundInTheGame(Sound.isSound, 4);
           }
 
           if (
-            count === puzzleList[num].length &&
+            Puzzle.countGuessedCells === puzzleList[num].length &&
             boardPuzzle.querySelectorAll(".puzzle__cell_colored").length ===
               puzzleList[num].length
           ) {
-            soundInTheGame(isSound, 3);
-            puzzleList[num].lastTime = currentTime;
+            Sound.soundInTheGame(Sound.isSound, 3);
+            puzzleList[num].lastTime = Time.currentTime;
             let ort = { ...puzzleList[num] };
             resultsWinner.push(ort);
             setLocalStoreResult(resultsWinner);
             setTimeout(() => {
               modalFunction();
             }, 1000);
-            clearInterval(stopTime);
+            clearInterval(Time.stopTime);
           }
           return false;
         };
       }
 
       boardPuzzle.append(element);
-      delete numPuzzle.savePuzzle;
+      delete Puzzle.numPuzzle.savePuzzle;
     }
   }
 
@@ -370,46 +239,45 @@ function footerElement(num, time = 0) {
     Solution
   </button>
   <div class="timer">
-    ${formatTime(time)}
+    ${Time.formatTime(time)}
   </div>`;
   const restart = footer.querySelector(".button-restart");
   const solution = footer.querySelector(".button-solution");
   const random = footer.querySelector(".button-random");
+  const save = footer.querySelector(".button-save");
+  const load = footer.querySelector(".button-load");
 
   restart.addEventListener("click", () => {
-    count = 0;
-    clearInterval(stopTime);
-    for (let i = 0; i < savePuzzle.length; i++) {
-      for (let j = 0; j < savePuzzle[0].length; j++) {
-        savePuzzle[i][j] = "";
+    Puzzle.countGuessedCells = 0;
+    for (let i = 0; i < Puzzle.savePuzzle.length; i++) {
+      for (let j = 0; j < Puzzle.savePuzzle[0].length; j++) {
+        Puzzle.savePuzzle[i][j] = "";
       }
     }
-    num = numPuzzle.id;
-    newGame(num, savePuzzle, 0);
-    progressTime(0);
+    num = Puzzle.numPuzzle.id;
+    startGame(num, Puzzle.savePuzzle, 0, Time.stopTime);
+    Time.progressTime(0);
   });
 
   solution.addEventListener("click", () => {
-    let cleanBlank = [...savePuzzle];
-    for (let i = 0; i < savePuzzle.length; i++) {
-      for (let j = 0; j < savePuzzle[0].length; j++) {
+    let cleanBlank = [...Puzzle.savePuzzle];
+    for (let i = 0; i < Puzzle.savePuzzle.length; i++) {
+      for (let j = 0; j < Puzzle.savePuzzle[0].length; j++) {
         cleanBlank[i][j] = "";
       }
     }
-    num = numPuzzle.id;
-    numPuzzle.solution = "true";
-    clearInterval(stopTime);
-
-    newGame(num, cleanBlank, 0);
-    numPuzzle.solution = "false";
+    num = Puzzle.numPuzzle.id;
+    Puzzle.numPuzzle.solution = "true";
+    startGame(num, cleanBlank, 0, Time.stopTime);
+    Puzzle.numPuzzle.solution = "false";
   });
 
   random.addEventListener("click", () => {
-    count = 0;
+    Puzzle.countGuessedCells = 0;
     num = Math.floor(Math.random() * 15);
-    numPuzzle = puzzleList[num];
+    Puzzle.numPuzzle = puzzleList[num];
     if (num <= 4) {
-      savePuzzle = [
+      Puzzle.savePuzzle = [
         ["", "", "", "", ""],
         ["", "", "", "", ""],
         ["", "", "", "", ""],
@@ -417,7 +285,7 @@ function footerElement(num, time = 0) {
         ["", "", "", "", ""],
       ];
     } else if (num <= 9) {
-      savePuzzle = [
+      Puzzle.savePuzzle = [
         ["", "", "", "", "", "", "", "", "", ""],
         ["", "", "", "", "", "", "", "", "", ""],
         ["", "", "", "", "", "", "", "", "", ""],
@@ -430,7 +298,7 @@ function footerElement(num, time = 0) {
         ["", "", "", "", "", "", "", "", "", ""],
       ];
     } else if (num <= 14) {
-      savePuzzle = [
+      Puzzle.savePuzzle = [
         ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
         ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
         ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
@@ -448,19 +316,15 @@ function footerElement(num, time = 0) {
         ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
       ];
     }
-    newGame(num, savePuzzle, 0);
-    clearInterval(stopTime);
-    progressTime(0);
+    startGame(num, Puzzle.savePuzzle, 0, Time.stopTime);
+    Time.progressTime(0);
   });
 
-  const save = footer.querySelector(".button-save");
-  const load = footer.querySelector(".button-load");
-
   save.addEventListener("click", () => {
-    saveLocalStore.savePuzzle = savePuzzle;
-    saveLocalStore.count = count;
-    saveLocalStore.currentTime = currentTime;
-    saveLocalStore.id = numPuzzle.id;
+    saveLocalStore.savePuzzle = Puzzle.savePuzzle;
+    saveLocalStore.count = Puzzle.countGuessedCells;
+    saveLocalStore.currentTime = Time.currentTime;
+    saveLocalStore.id = Puzzle.numPuzzle.id;
     setLocalStore(saveLocalStore);
   });
 
@@ -468,69 +332,23 @@ function footerElement(num, time = 0) {
     if (getLocalStore() === null) {
       return;
     }
-    clearInterval(stopTime);
+
     saveLocalStore = getLocalStore();
     saveLocalStore.save = "true";
-    count = saveLocalStore.count;
-    savePuzzle = saveLocalStore.savePuzzle;
-    newGame(saveLocalStore.id, savePuzzle, saveLocalStore.currentTime);
-    progressTime(saveLocalStore.currentTime);
+    Puzzle.countGuessedCells = saveLocalStore.count;
+    Puzzle.savePuzzle = saveLocalStore.savePuzzle;
+    startGame(
+      saveLocalStore.id,
+      Puzzle.savePuzzle,
+      saveLocalStore.currentTime,
+      Time.stopTime
+    );
+    Time.progressTime(saveLocalStore.currentTime);
     saveLocalStore.save = "false";
   });
 
   return footer;
 }
-
-const modalResults = function (data) {
-  if (!data) {
-    return;
-  }
-
-  data.sort((a, b) => parseFloat(a.lastTime) - parseFloat(b.lastTime));
-
-  const modalWindow = make("div", "modal");
-  modalWindow.classList.add("modal_show");
-  const modalContent = make("div", "modal__content");
-
-  modalContent.innerHTML = `
-  <div class="table-responsive">
-    <table class="table">
-      <thead>
-        <tr>
-        <th scope="col">Place</th>
-          <th scope="col">Puzzle</th>
-          <th scope="col">Difficulty</th>
-          <th scope="col">Time</th>          
-        </tr>
-      </thead>
-      <tbody>        
-      </tbody>
-    </table>
-  </div>`;
-
-  data.forEach((item, i) => {
-    if (i <= 4) {
-      const tbody = modalContent.querySelector("tbody");
-      const element = make("tr", "row");
-      element.innerHTML = ` <td class="noBorder">${i + 1}</td>
-        <td class="noBorder">${item.name}</td>
-        <td class="noBorder">${item.level}</td>
-        <td class="noBorder">${formatTime(item.lastTime)}</td>
-      `;
-      tbody.append(element);
-    } else return;
-  });
-
-  const modalButton = make("button", "modal__button");
-  modalButton.innerText = "Closed";
-  modalContent.append(modalButton);
-  modalWindow.append(modalContent);
-  modalButton.addEventListener("click", () => {
-    modalWindow.remove();
-    modalWindow.classList.remove("modal_show");
-  });
-  body.append(modalWindow);
-};
 
 const modalFunction = function () {
   const modalWindow = make("div", "modal");
@@ -540,14 +358,14 @@ const modalFunction = function () {
   const modalTitle = make("h3", "modal__title");
   modalTitle.innerText = "Congrats!";
   const modalText = make("p", "modal__text");
-  modalTitle.innerText = `Отлично! Вы решили нонограмму за ${resultTime} секунд!`;
+  modalTitle.innerText = `Отлично! Вы решили нонограмму за ${Time.resultTime} секунд!`;
   const modalButton = make("button", "modal__button");
   modalButton.innerText = "Play again";
   const modalContent = make("div", "modal__content");
   modalContent.append(modalImg, modalTitle, modalText, modalButton);
   modalWindow.append(modalContent);
   modalButton.addEventListener("click", () => {
-    savePuzzle = [
+    Puzzle.savePuzzle = [
       ["", "", "", "", ""],
       ["", "", "", "", ""],
       ["", "", "", "", ""],
@@ -556,11 +374,10 @@ const modalFunction = function () {
     ];
     modalWindow.remove();
     modalWindow.classList.remove("modal_show");
-    count = 0;
-    delete numPuzzle.savePuzzle;
-    newGame(0, savePuzzle, 0);
-    clearInterval(stopTime);
-    progressTime(0);
+    Puzzle.countGuessedCells = 0;
+    delete Puzzle.numPuzzle.savePuzzle;
+    startGame(0, Puzzle.savePuzzle, 0, Time.stopTime);
+    Time.progressTime(0);
   });
   body.append(modalWindow);
 };
@@ -581,12 +398,9 @@ function setLocalStoreResult(data) {
   localStorage.setItem("results-Winners", JSON.stringify(data));
 }
 
-/**Получаем содержимое Локал Сторэдж в виде массива объектов */
-function getLocalStoreResult() {
-  return JSON.parse(localStorage.getItem("results-Winners"));
-}
+console.log(Time.stopTime);
 
-function newGame(num, savePuzzle, time) {
+function startGame(num, savePuzzle, time, stopTime) {
   container.innerHTML = "";
   container.append(
     headerContainer,
@@ -594,70 +408,10 @@ function newGame(num, savePuzzle, time) {
     footerElement(num, time)
   );
   body.append(container);
+  clearInterval(stopTime);
 }
 
-newGame(0, savePuzzle, 0);
+startGame(0, Puzzle.savePuzzle, 0);
 
-//Функция форматирования времени
-function formatTime(time) {
-  let min = Math.floor(time / 60)
-    .toString()
-    .padStart(2, "0");
-  let second = Math.trunc(time % 60)
-    .toString()
-    .padStart(2, "0");
-  return `${min}:${second}`;
-}
-//Обновление прогресса времени
-
-function progressTime(time) {
-  const timer = document.querySelector(".timer");
-  const puzzle = document.querySelector(".puzzle");
-  puzzle.onclick = function () {
-    if (puzzle.oncontextmenu === null) {
-      return;
-    }
-    currentTime = time;
-    stopTime = setInterval(() => {
-      timer.innerHTML = `${formatTime(++currentTime)}`;
-      resultTime = timer.innerHTML;
-    }, 1000);
-    puzzle.onclick = null;
-  };
-  puzzle.oncontextmenu = function () {
-    if (puzzle.onclick === null) {
-      return;
-    }
-    currentTime = time;
-    stopTime = setInterval(() => {
-      timer.innerHTML = `${formatTime(++currentTime)}`;
-      resultTime = timer.innerHTML;
-    }, 1000);
-    puzzle.oncontextmenu = null;
-  };
-}
-
-progressTime(0);
-
-const soundInTheGame = (isSound, i) => {
-  if (isSound) {
-    const audio = new Audio();
-    audio.src = `./assets/${i}.mp3`;
-    audio.play();
-  }
-};
-
-mute.addEventListener("click", () => {
-  isSound = !isSound;
-  mute.classList.toggle("off");
-});
-
-theme.addEventListener("click", () => {
-  body.classList.toggle("night-theme");
-  theme.classList.toggle("button-theme_night");
-  container.classList.toggle("night-theme");
-  const cells = body.querySelectorAll(".puzzle__cell");
-  cells.forEach((cell) => {
-    cell.classList.toggle("night-theme");
-  });
-});
+Time.progressTime(0);
+export { startGame };
