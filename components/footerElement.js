@@ -41,7 +41,7 @@ function footerElement(num, time = 0) {
     }
     num = Puzzle.numPuzzle.id;
     startGame(num, Puzzle.savePuzzle, 0, Time.stopTime);
-    theme();
+
     Time.progressTime(0);
   });
 
@@ -55,7 +55,7 @@ function footerElement(num, time = 0) {
     num = Puzzle.numPuzzle.id;
     Puzzle.numPuzzle.solution = "true";
     startGame(num, cleanBlank, 0, Time.stopTime);
-    theme();
+
     Puzzle.numPuzzle.solution = "false";
   });
 
@@ -104,7 +104,7 @@ function footerElement(num, time = 0) {
       ];
     }
     startGame(num, Puzzle.savePuzzle, 0, Time.stopTime);
-    theme();
+
     Time.progressTime(0);
   });
 
@@ -131,26 +131,12 @@ function footerElement(num, time = 0) {
       Store.saveLocalStore.currentTime,
       Time.stopTime
     );
-    theme();
+
     Time.progressTime(Store.saveLocalStore.currentTime);
     Store.saveLocalStore.save = "false";
   });
 
   return footer;
-}
-
-function theme() {
-  const theme = document.querySelector(".button-theme");
-  const cells = document.body.querySelectorAll(".puzzle__cell");
-  if (theme.classList.contains("button-theme_night")) {
-    cells.forEach((cell) => {
-      cell.classList.add("night-theme");
-    });
-  } else {
-    cells.forEach((cell) => {
-      cell.classList.remove("night-theme");
-    });
-  }
 }
 
 export { footerElement };

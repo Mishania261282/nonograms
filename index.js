@@ -6,6 +6,7 @@ import { Puzzle } from "./components/listPuzzle.js";
 import { Store } from "./functions/localStore.js";
 import { Time } from "./functions/time.js";
 import { footerElement } from "./components/footerElement.js";
+import { theme } from "./functions/theme.js";
 
 const body = document.body;
 const container = make("div", "container");
@@ -25,7 +26,6 @@ headerContainer.append(
 );
 container.append(headerContainer);
 
-
 function startGame(num, savePuzzle, time, stopTime) {
   container.innerHTML = "";
   container.append(
@@ -35,6 +35,7 @@ function startGame(num, savePuzzle, time, stopTime) {
   );
   body.append(container);
   clearInterval(stopTime);
+  theme();
 }
 
 startGame(0, Puzzle.savePuzzle, 0);
