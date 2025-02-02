@@ -8,7 +8,7 @@ function containerLevels() {
   buttonLevel.innerHTML = "Levels";
   buttonLevel.addEventListener("click", () => {
     list.classList.toggle("visible");
-  });  
+  });
   const list = make("ul", "list-left");
   list.innerHTML = `
   <li class="list__item">
@@ -28,9 +28,10 @@ function containerLevels() {
   for (let i = 0; i < listItems.length; i++) {
     listItems[i].addEventListener("click", () => {
       list.classList.toggle("visible");
-      const headerContainer = document.querySelector(".container__header");
-      headerContainer.innerHTML = "";
-      headerContainer.append(containerLevels, Puzzle.listPuzzle(i), headerButtons());
+      const listPuzzles = document.querySelector(".list");
+      const containerLevels = document.querySelector(".container-drop");
+      listPuzzles.remove();
+      containerLevels.after(Puzzle.listPuzzle(i));
     });
   }
   containerLevels.append(buttonLevel, list);
