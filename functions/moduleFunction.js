@@ -1,6 +1,6 @@
 import make from "../utils/make.js";
 import { Time } from "./time.js";
-import { Puzzle } from "../components/listPuzzle.js";
+import { PuzzleInGame } from "../components/puzzleInGame.js";
 import { startGame } from "../index.js";
 
 const modalFunction = function () {
@@ -18,7 +18,7 @@ const modalFunction = function () {
   modalContent.append(modalImg, modalTitle, modalText, modalButton);
   modalWindow.append(modalContent);
   modalButton.addEventListener("click", () => {
-    Puzzle.savePuzzle = [
+    PuzzleInGame.savePuzzle = [
       ["", "", "", "", ""],
       ["", "", "", "", ""],
       ["", "", "", "", ""],
@@ -27,9 +27,9 @@ const modalFunction = function () {
     ];
     modalWindow.remove();
     modalWindow.classList.remove("modal_show");
-    Puzzle.countGuessedCells = 0;
-    delete Puzzle.numPuzzle.savePuzzle;
-    startGame(0, Puzzle.savePuzzle, 0, Time.stopTime);
+    PuzzleInGame.countGuessedCells = 0;
+    delete PuzzleInGame.numPuzzle.savePuzzle;
+    startGame(PuzzleInGame.numPuzzle.id, PuzzleInGame.savePuzzle, 0, Time.stopTime);
     Time.progressTime(0);
   });
   document.body.append(modalWindow);

@@ -1,6 +1,6 @@
 import make from "../utils/make.js";
 import { Time } from "../functions/time.js";
-import { Puzzle } from "./listPuzzle.js";
+import { PuzzleInGame } from "./puzzleInGame.js";
 import { puzzleList } from "../puzzles.js";
 import { startGame } from "../index.js";
 import { Store } from "../functions/localStore.js";
@@ -32,31 +32,31 @@ function footerElement(num, time = 0) {
   const save = footer.querySelector(".button-save");
   const load = footer.querySelector(".button-load");
 
-  restart.addEventListener("click", () => {
-    Puzzle.countGuessedCells = 0;
-    for (let i = 0; i < Puzzle.savePuzzle.length; i++) {
-      for (let j = 0; j < Puzzle.savePuzzle[0].length; j++) {
-        Puzzle.savePuzzle[i][j] = "";
+  restart.addEventListener("click", () => {    
+    PuzzleInGame.countGuessedCells = 0;
+    for (let i = 0; i < PuzzleInGame.savePuzzle.length; i++) {
+      for (let j = 0; j < PuzzleInGame.savePuzzle[0].length; j++) {
+        PuzzleInGame.savePuzzle[i][j] = "";
       }
     }
-    num = Puzzle.numPuzzle.id;
-    startGame(num, Puzzle.savePuzzle, 0, Time.stopTime);
+    num = PuzzleInGame.numPuzzle.id;
+    startGame(num, PuzzleInGame.savePuzzle, 0, Time.stopTime);
 
     Time.progressTime(0);
   });
 
   solution.addEventListener("click", () => {
-    let cleanBlank = [...Puzzle.savePuzzle];
-    for (let i = 0; i < Puzzle.savePuzzle.length; i++) {
-      for (let j = 0; j < Puzzle.savePuzzle[0].length; j++) {
+    let cleanBlank = [...PuzzleInGame.savePuzzle];
+    for (let i = 0; i < PuzzleInGame.savePuzzle.length; i++) {
+      for (let j = 0; j < PuzzleInGame.savePuzzle[0].length; j++) {
         cleanBlank[i][j] = "";
       }
     }
-    num = Puzzle.numPuzzle.id;
-    Puzzle.numPuzzle.solution = "true";
+    num = PuzzleInGame.numPuzzle.id;
+    PuzzleInGame.numPuzzle.solution = "true";
     startGame(num, cleanBlank, 0, Time.stopTime);
 
-    Puzzle.numPuzzle.solution = "false";
+    PuzzleInGame.numPuzzle.solution = "false";
   });
 
   random.addEventListener("click", () => {
@@ -123,11 +123,15 @@ function footerElement(num, time = 0) {
 
     Store.saveLocalStore = Store.getLocalStore();
     Store.saveLocalStore.save = "true";
-    Puzzle.countGuessedCells = Store.saveLocalStore.count;
-    Puzzle.savePuzzle = Store.saveLocalStore.savePuzzle;
+    PuzzleInGame.countGuessedCells = Store.saveLocalStore.count;
+    PuzzleInGame.savePuzzle = Store.saveLocalStore.savePuzzle;    
+    // делаем действующим пазлом тот пазл который загрузили, теперь при рестарте будет отображаться
+    // именно он чистым бланком, а не тот пазл, который мы выбирали в списке интерфейса игры вверху
+    // из предложенных пяти пазлов согласно уровню сложности
+    PuzzleInGame.numPuzzle.id = Store.saveLocalStore.id;
     startGame(
       Store.saveLocalStore.id,
-      Puzzle.savePuzzle,
+      PuzzleInGame.savePuzzle,
       Store.saveLocalStore.currentTime,
       Time.stopTime
     );

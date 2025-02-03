@@ -2,7 +2,7 @@ import make from "./utils/make.js";
 import { containerLevels } from "./components/containerLevels.js";
 import { headerButtons } from "./components/headerButtons.js";
 import { boardElement } from "./components/boardElement.js";
-import { Puzzle } from "./components/listPuzzle.js";
+import { PuzzleInGame } from "./components/puzzleInGame.js";
 import { Store } from "./functions/localStore.js";
 import { Time } from "./functions/time.js";
 import { footerElement } from "./components/footerElement.js";
@@ -21,7 +21,7 @@ const headerContainer = make("div", "container__header");
 
 headerContainer.append(
   containerLevels(),
-  Puzzle.listPuzzle(0),
+  PuzzleInGame.listPuzzle(0),
   headerButtons()
 );
 container.append(headerContainer);
@@ -38,7 +38,7 @@ function startGame(num, savePuzzle, time, stopTime) {
   theme();
 }
 
-startGame(0, Puzzle.savePuzzle, 0);
+startGame(0, PuzzleInGame.savePuzzle, 0);
 
 Time.progressTime(0);
 export { startGame };

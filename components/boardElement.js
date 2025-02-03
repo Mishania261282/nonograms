@@ -1,5 +1,5 @@
 import make from "../utils/make.js";
-import { Puzzle } from "./listPuzzle.js";
+import { PuzzleInGame } from "./puzzleInGame.js";
 import { Store } from "../functions/localStore.js";
 import { puzzleList } from "../puzzles.js";
 import { modalFunction } from "../functions/moduleFunction.js";
@@ -83,15 +83,15 @@ function boardElement(num, savePuzzle) {
       }
 
       //прорисовка решения
-      if (Puzzle.numPuzzle.solution === "true") {
-        if (Puzzle.numPuzzle.puzzle[i][j] === 1) {
+      if (PuzzleInGame.numPuzzle.solution === "true") {
+        if (PuzzleInGame.numPuzzle.puzzle[i][j] === 1) {
           element.classList.add("puzzle__cell_colored");
         }
       }
 
       //отрисовывает сохранённую игру
       if (Store.saveLocalStore.save === "true") {
-        Puzzle.countGuessedCells = Store.saveLocalStore.count;
+        PuzzleInGame.countGuessedCells = Store.saveLocalStore.count;
         savePuzzle = Store.saveLocalStore.savePuzzle;
 
         if (savePuzzle[i][j] === 1) {
@@ -102,7 +102,7 @@ function boardElement(num, savePuzzle) {
         }
       }
       //если запущено решение,то обработчик событий на ячейки не вешается,если есть - то вешается
-      if (Puzzle.numPuzzle.solution === "true") {
+      if (PuzzleInGame.numPuzzle.solution === "true") {
         boardPuzzle.append(element);
         continue;
       } else {
@@ -126,15 +126,15 @@ function boardElement(num, savePuzzle) {
             puzzleList[num].puzzle[i][j] === 1 &&
             element.classList.contains("puzzle__cell_colored")
           ) {
-            Puzzle.countGuessedCells++;
+            PuzzleInGame.countGuessedCells++;
           } else if (
             puzzleList[num].puzzle[i][j] === 1 &&
             !element.classList.contains("puzzle__cell_colored")
           ) {
-            Puzzle.countGuessedCells--;
+            PuzzleInGame.countGuessedCells--;
           }
           if (
-            Puzzle.countGuessedCells === puzzleList[num].length &&
+            PuzzleInGame.countGuessedCells === puzzleList[num].length &&
             boardPuzzle.querySelectorAll(".puzzle__cell_colored").length ===
               puzzleList[num].length
           ) {
@@ -155,7 +155,7 @@ function boardElement(num, savePuzzle) {
             puzzleList[num].puzzle[i][j] === 1 &&
             element.classList.contains("puzzle__cell_colored")
           ) {
-            Puzzle.countGuessedCells--;
+            PuzzleInGame.countGuessedCells--;
           }
 
           element.classList.remove("puzzle__cell_colored");
@@ -173,7 +173,7 @@ function boardElement(num, savePuzzle) {
           }
 
           if (
-            Puzzle.countGuessedCells === puzzleList[num].length &&
+            PuzzleInGame.countGuessedCells === puzzleList[num].length &&
             boardPuzzle.querySelectorAll(".puzzle__cell_colored").length ===
               puzzleList[num].length
           ) {
@@ -192,7 +192,7 @@ function boardElement(num, savePuzzle) {
       }
 
       boardPuzzle.append(element);
-      delete Puzzle.numPuzzle.savePuzzle;
+      delete PuzzleInGame.numPuzzle.savePuzzle;
     }
   }
 

@@ -1,6 +1,6 @@
 import make from "../utils/make.js";
-import { Puzzle } from "./listPuzzle.js";
-import { headerButtons } from "./headerButtons.js";
+import { PuzzleInGame } from "./puzzleInGame.js";
+
 
 function containerLevels() {
   const containerLevels = make("div", ["container-drop"]);
@@ -31,7 +31,7 @@ function containerLevels() {
       const listPuzzles = document.querySelector(".list");
       const containerLevels = document.querySelector(".container-drop");
       listPuzzles.remove();
-      containerLevels.after(Puzzle.listPuzzle(i));
+      containerLevels.after(PuzzleInGame.listPuzzle(i));
     });
   }
   containerLevels.append(buttonLevel, list);

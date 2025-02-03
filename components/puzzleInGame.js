@@ -3,7 +3,7 @@ import { startGame } from "../index.js";
 import { Time } from "../functions/time.js";
 import { puzzleList } from "../puzzles.js";
 
-class Puzzle {
+class PuzzleInGame {
     static savePuzzle = [
         ["", "", "", "", ""],
         ["", "", "", "", ""],
@@ -44,37 +44,37 @@ class Puzzle {
       const listItems = [...list.children];
       for (let i = 0; i < listItems.length; i++) {
         listItems[i].addEventListener("click", () => {
-          Puzzle.numPuzzle = puzzleList[5 * item + i];
+          PuzzleInGame.numPuzzle = puzzleList[5 * item + i];
           if (item === 0) {
-            Puzzle.savePuzzle = [];
+            PuzzleInGame.savePuzzle = [];
             for (let i = 0; i < (item + 1) * 5; i++) {
-              Puzzle.savePuzzle[i] = new Array((item + 1) * 5);
+              PuzzleInGame.savePuzzle[i] = new Array((item + 1) * 5);
               for (let j = 0; j < (item + 1) * 5; j++) {
-                Puzzle.savePuzzle[i][j] = "";
+                PuzzleInGame.savePuzzle[i][j] = "";
               }
             }
           }
           if (item === 1) {
-            Puzzle.savePuzzle = [];
+            PuzzleInGame.savePuzzle = [];
             for (let i = 0; i < (item + 1) * 5; i++) {
-              Puzzle.savePuzzle[i] = new Array((item + 1) * 5);
+              PuzzleInGame.savePuzzle[i] = new Array((item + 1) * 5);
               for (let j = 0; j < (item + 1) * 5; j++) {
-                Puzzle.savePuzzle[i][j] = "";
+                PuzzleInGame.savePuzzle[i][j] = "";
               }
             }
           }
           if (item === 2) {
-            Puzzle.savePuzzle = [];
+            PuzzleInGame.savePuzzle = [];
             for (let i = 0; i < (item + 1) * 5; i++) {
-              Puzzle.savePuzzle[i] = new Array((item + 1) * 5);
+              PuzzleInGame.savePuzzle[i] = new Array((item + 1) * 5);
               for (let j = 0; j < (item + 1) * 5; j++) {
-                Puzzle.savePuzzle[i][j] = "";
+                PuzzleInGame.savePuzzle[i][j] = "";
               }
             }
           }
     
-          Puzzle.countGuessedCells = 0;
-          startGame(5 * item + i, Puzzle.savePuzzle, 0, Time.stopTime);
+          PuzzleInGame.countGuessedCells = 0;
+          startGame(5 * item + i, PuzzleInGame.savePuzzle, 0, Time.stopTime);
           Time.progressTime(0);
         });
       }
@@ -83,4 +83,4 @@ class Puzzle {
     
 }
 
-export { Puzzle };
+export { PuzzleInGame };
