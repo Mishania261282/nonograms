@@ -60,11 +60,11 @@ function footerElement(num, time = 0) {
   });
 
   random.addEventListener("click", () => {
-    Puzzle.countGuessedCells = 0;
+    PuzzleInGame.countGuessedCells = 0;
     num = Math.floor(Math.random() * 15);
-    Puzzle.numPuzzle = puzzleList[num];
+    PuzzleInGame.numPuzzle = puzzleList[num];
     if (num <= 4) {
-      Puzzle.savePuzzle = [
+      PuzzleInGame.savePuzzle = [
         ["", "", "", "", ""],
         ["", "", "", "", ""],
         ["", "", "", "", ""],
@@ -72,7 +72,7 @@ function footerElement(num, time = 0) {
         ["", "", "", "", ""],
       ];
     } else if (num <= 9) {
-      Puzzle.savePuzzle = [
+      PuzzleInGame.savePuzzle = [
         ["", "", "", "", "", "", "", "", "", ""],
         ["", "", "", "", "", "", "", "", "", ""],
         ["", "", "", "", "", "", "", "", "", ""],
@@ -85,7 +85,7 @@ function footerElement(num, time = 0) {
         ["", "", "", "", "", "", "", "", "", ""],
       ];
     } else if (num <= 14) {
-      Puzzle.savePuzzle = [
+      PuzzleInGame.savePuzzle = [
         ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
         ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
         ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
@@ -103,7 +103,7 @@ function footerElement(num, time = 0) {
         ["", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
       ];
     }
-    startGame(num, Puzzle.savePuzzle, 0, Time.stopTime);
+    startGame(num, PuzzleInGame.savePuzzle, 0, Time.stopTime);
 
     Time.progressTime(0);
   });
