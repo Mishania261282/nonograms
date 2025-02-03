@@ -109,10 +109,10 @@ function footerElement(num, time = 0) {
   });
 
   save.addEventListener("click", () => {
-    Store.saveLocalStore.savePuzzle = Puzzle.savePuzzle;
-    Store.saveLocalStore.count = Puzzle.countGuessedCells;
+    Store.saveLocalStore.savePuzzle = PuzzleInGame.savePuzzle;
+    Store.saveLocalStore.count = PuzzleInGame.countGuessedCells;
     Store.saveLocalStore.currentTime = Time.currentTime;
-    Store.saveLocalStore.id = Puzzle.numPuzzle.id;
+    Store.saveLocalStore.id = PuzzleInGame.numPuzzle.id;
     Store.setLocalStore(Store.saveLocalStore);
   });
 
