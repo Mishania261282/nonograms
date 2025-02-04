@@ -15,7 +15,7 @@ function footerElement(num, time = 0) {
       Random
     </button>
     <button class="button button-load">
-    Load
+    Continue <br> last game
     </button>
     <button class="button button-save">
       Save
@@ -32,7 +32,7 @@ function footerElement(num, time = 0) {
   const save = footer.querySelector(".button-save");
   const load = footer.querySelector(".button-load");
 
-  restart.addEventListener("click", () => {    
+  restart.addEventListener("click", () => {
     PuzzleInGame.countGuessedCells = 0;
     for (let i = 0; i < PuzzleInGame.savePuzzle.length; i++) {
       for (let j = 0; j < PuzzleInGame.savePuzzle[0].length; j++) {
@@ -113,7 +113,10 @@ function footerElement(num, time = 0) {
     Store.saveLocalStore.count = PuzzleInGame.countGuessedCells;
     Store.saveLocalStore.currentTime = Time.currentTime;
     Store.saveLocalStore.id = PuzzleInGame.numPuzzle.id;
+    // решил баг с загрузкой решения после загрузки сохранённой игры добавил ещё одно поле
+    Store.saveLocalStore.solution = PuzzleInGame.numPuzzle.puzzle;
     Store.setLocalStore(Store.saveLocalStore);
+    console.log(Store.saveLocalStore);
   });
 
   load.addEventListener("click", () => {
@@ -124,7 +127,9 @@ function footerElement(num, time = 0) {
     Store.saveLocalStore = Store.getLocalStore();
     Store.saveLocalStore.save = "true";
     PuzzleInGame.countGuessedCells = Store.saveLocalStore.count;
-    PuzzleInGame.savePuzzle = Store.saveLocalStore.savePuzzle;    
+    PuzzleInGame.savePuzzle = Store.saveLocalStore.savePuzzle;
+    // решил баг с загрузкой решения после загрузки сохранённой игры
+    PuzzleInGame.numPuzzle.puzzle = Store.saveLocalStore.solution;
     // делаем действующим пазлом тот пазл который загрузили, теперь при рестарте будет отображаться
     // именно он чистым бланком, а не тот пазл, который мы выбирали в списке интерфейса игры вверху
     // из предложенных пяти пазлов согласно уровню сложности
