@@ -138,7 +138,9 @@ function boardElement(num, savePuzzle) {
             boardPuzzle.querySelectorAll(".puzzle__cell_colored").length ===
               puzzleList[num].length
           ) {
-            Sound.soundInTheGame(Sound.isSound, 3);
+            setTimeout(() => {
+              Sound.soundInTheGame(Sound.isSound, 3);
+            }, 100);
             puzzleList[num].lastTime = Time.currentTime;
             let ort = { ...puzzleList[num] };
             Store.resultsWinner.push(ort);
